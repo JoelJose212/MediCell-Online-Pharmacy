@@ -239,7 +239,9 @@ MediCell logo.
 - Project Owner: Joel Jose
 
 ## License
-
-No license is currently specified.
-
+This project is developed for educational purposes. 
+All rights reserved by the author.
+<<<<<<< HEAD
 If you plan to open-source this project, add a `LICENSE` file (for example, MIT) and update this section.
+=======
+>>>>>>> 1f566ab7f3ef4358b364c762d48f9ba61bd85f43
