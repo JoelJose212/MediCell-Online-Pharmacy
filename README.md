@@ -261,8 +261,7 @@ Project logo asset.
 - Add collaborators here as the team grows.
 
 ## License
+This project is developed for educational purposes. 
+All rights reserved by the author.
 
-No license is currently specified.
 
-If you plan to open-source this project, add a `LICENSE` file (for example, MIT) and update this section.
->>>>>>> 4d12b6b (Update MediCell project)
