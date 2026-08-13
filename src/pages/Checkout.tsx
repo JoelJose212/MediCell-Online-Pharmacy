@@ -83,8 +83,8 @@ const Checkout = () => {
         calculatedDiscount: result.calculated_discount,
       });
       toast({ title: "Promo Applied! 🎉", description: `You saved ₹${result.calculated_discount.toFixed(2)}` });
-    } catch (err: any) {
-      toast({ title: "Error", description: err.message || "Failed to validate promo code.", variant: "destructive" });
+    } catch (err: unknown) {
+      toast({ title: "Error", description: err instanceof Error ? err.message : "Failed to validate promo code.", variant: "destructive" });
     } finally {
       setPromoLoading(false);
     }
@@ -187,11 +187,11 @@ const Checkout = () => {
       });
 
       navigate("/");
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error("Checkout error:", error);
       toast({
         title: "Order Failed",
-        description: error.message || "Something went wrong. Please try again.",
+        description: error instanceof Error ? error.message : "Something went wrong. Please try again.",
         variant: "destructive",
       });
     } finally {
