@@ -28,7 +28,7 @@ const medicineSchema = z.object({
   reviews: z.number().min(0),
 });
 
-type MedicineFormData = z.infer<typeof medicineSchema>;
+export type MedicineFormData = z.infer<typeof medicineSchema>;
 
 interface MedicineFormProps {
   open: boolean;

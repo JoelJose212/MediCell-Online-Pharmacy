@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useMedicines, Medicine } from "@/hooks/useMedicines";
 import { useAdminMedicines } from "@/hooks/useAdminMedicines";
-import { MedicineForm } from "@/components/admin/MedicineForm";
+import { MedicineForm, MedicineFormData } from "@/components/admin/MedicineForm";
 import { DeleteConfirmDialog } from "@/components/admin/DeleteConfirmDialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -52,7 +52,7 @@ export const AdminMedicines = () => {
     setDeleteOpen(true);
   };
 
-  const handleFormSubmit = async (data: any) => {
+  const handleFormSubmit = async (data: MedicineFormData) => {
     if (selectedMedicine) {
       await updateMedicine.mutateAsync({ id: selectedMedicine.id, data });
     } else {
