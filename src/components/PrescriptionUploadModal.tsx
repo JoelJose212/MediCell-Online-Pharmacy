@@ -128,11 +128,8 @@ const PrescriptionUploadModal = ({
       const previewUrl = await generatePreview(selectedFile);
       setPreview(previewUrl);
 
-      // Simulate upload progress
-      for (let i = 0; i <= 100; i += 10) {
-        await new Promise((r) => setTimeout(r, 100));
-        setProgress(i);
-      }
+      // Immediately complete upload progress
+      setProgress(100);
 
       // Simulate OCR reading
       setUploadState("reading");
