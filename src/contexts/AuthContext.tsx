@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useEffect, useRef, useState } from "react";
 import { Session, User } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
+import { LOCAL_ADMIN_EMAIL, getLocalAdminUser } from "@/utils/authUtils";
 
 interface AuthContextType {
   session: Session | null;
@@ -14,7 +15,6 @@ interface AuthContextType {
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 const LOCAL_ADMIN_STORAGE_KEY = "local_admin_auth";
-const LOCAL_ADMIN_EMAIL = "adminlocal@test.com";
 const LOCAL_ADMIN_PASSWORD = "Admin@12345";
 
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
@@ -23,16 +23,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [isLoading, setIsLoading] = useState(true);
   const [isAdmin, setIsAdmin] = useState(false);
   const isLocalAdminRef = useRef(false);
-
-  const getLocalAdminUser = () =>
-    ({
-      id: "local-admin-user",
-      email: LOCAL_ADMIN_EMAIL,
-      app_metadata: {},
-      user_metadata: { role: "admin", local: true },
-      aud: "authenticated",
-      created_at: new Date().toISOString(),
-    } as User);
 
   const enableLocalAdmin = () => {
     isLocalAdminRef.current = true;
