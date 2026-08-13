@@ -123,10 +123,6 @@ where email = 'admin@example.com'
 on conflict (user_id, role) do nothing;
 ```
 
-### Local development fallback admin
-- Email: `adminlocal@test.com`
-- Password: `Admin@12345`
-
 ## Project Structure
 
 ```text

@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useEffect, useRef, useState } from "react";
+import React, { createContext, useContext, useEffect, useState } from "react";
 import { Session, User } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -13,40 +13,12 @@ interface AuthContextType {
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
-const LOCAL_ADMIN_STORAGE_KEY = "local_admin_auth";
-const LOCAL_ADMIN_EMAIL = "adminlocal@test.com";
-const LOCAL_ADMIN_PASSWORD = "Admin@12345";
 
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [session, setSession] = useState<Session | null>(null);
   const [user, setUser] = useState<User | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isAdmin, setIsAdmin] = useState(false);
-  const isLocalAdminRef = useRef(false);
-
-  const getLocalAdminUser = () =>
-    ({
-      id: "local-admin-user",
-      email: LOCAL_ADMIN_EMAIL,
-      app_metadata: {},
-      user_metadata: { role: "admin", local: true },
-      aud: "authenticated",
-      created_at: new Date().toISOString(),
-    } as User);
-
-  const enableLocalAdmin = () => {
-    isLocalAdminRef.current = true;
-    localStorage.setItem(LOCAL_ADMIN_STORAGE_KEY, "true");
-    setSession(null);
-    setUser(getLocalAdminUser());
-    setIsAdmin(true);
-    setIsLoading(false);
-  };
-
-  const disableLocalAdmin = () => {
-    isLocalAdminRef.current = false;
-    localStorage.removeItem(LOCAL_ADMIN_STORAGE_KEY);
-  };
 
   const checkAdminStatus = async (userId: string) => {
     try {
@@ -71,18 +43,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   useEffect(() => {
-    if (import.meta.env.DEV && localStorage.getItem(LOCAL_ADMIN_STORAGE_KEY) === "true") {
-      enableLocalAdmin();
-    }
-
     // Set up auth state listener BEFORE checking session
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
       async (event, session) => {
-        if (isLocalAdminRef.current) {
-          setIsLoading(false);
-          return;
-        }
-
         setSession(session);
         setUser(session?.user ?? null);
         
@@ -99,11 +62,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
     // Check for existing session
     supabase.auth.getSession().then(({ data: { session } }) => {
-      if (isLocalAdminRef.current) {
-        setIsLoading(false);
-        return;
-      }
-
       setSession(session);
       setUser(session?.user ?? null);
       
@@ -125,16 +83,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       password,
     });
 
-    if (
-      error &&
-      import.meta.env.DEV &&
-      email.trim().toLowerCase() === LOCAL_ADMIN_EMAIL &&
-      password === LOCAL_ADMIN_PASSWORD
-    ) {
-      enableLocalAdmin();
-      return { error: null };
-    }
-
     return { error: error as Error | null };
   };
 
@@ -150,14 +98,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   const signOut = async () => {
-    if (isLocalAdminRef.current) {
-      disableLocalAdmin();
-      setSession(null);
-      setUser(null);
-      setIsAdmin(false);
-      return;
-    }
-
     await supabase.auth.signOut();
     setIsAdmin(false);
   };
