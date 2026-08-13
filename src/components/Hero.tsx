@@ -12,7 +12,6 @@ const Hero = () => {
 
   const handleUploadComplete = (data: UploadedPrescription) => {
     setUploadedPrescription(data);
-    console.log("Prescription uploaded:", data);
   };
 
   const handleConfirmPrescription = (medicines: string[]) => {
