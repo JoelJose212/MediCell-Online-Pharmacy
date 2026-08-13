@@ -99,6 +99,8 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
   const enrichCartItems = useCallback(async (dbItems: { product_id: string; product_type: string; quantity: number }[]) => {
     if (dbItems.length === 0) return [];
 
+    const dbItemsMap = new Map(dbItems.map(item => [item.product_id, item]));
+
     const medicineIds = dbItems.filter(i => i.product_type === "medicine").map(i => i.product_id);
     const healthProductIds = dbItems.filter(i => i.product_type === "health_product").map(i => i.product_id);
 
@@ -112,7 +114,7 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
 
       if (medicines) {
         medicines.forEach((med) => {
-          const cartItem = dbItems.find(i => i.product_id === med.id);
+          const cartItem = dbItemsMap.get(med.id);
           if (cartItem) {
             enrichedItems.push({
               id: crypto.randomUUID(),
@@ -139,7 +141,7 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
 
       if (products) {
         products.forEach((prod) => {
-          const cartItem = dbItems.find(i => i.product_id === prod.id);
+          const cartItem = dbItemsMap.get(prod.id);
           if (cartItem) {
             enrichedItems.push({
               id: crypto.randomUUID(),
