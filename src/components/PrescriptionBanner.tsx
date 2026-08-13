@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { ShoppingCart, Pill, X, CheckCircle2, Loader2 } from "lucide-react";
@@ -22,21 +22,27 @@ const PrescriptionBanner = ({
   const [isAdding, setIsAdding] = useState(false);
 
   // Match prescription names to actual medicines in the database
-  const matchedMedicines = prescriptionNames
-    .map((name) => {
-      const normalizedName = name.toLowerCase();
-      return allMedicines.find(
-        (m) => m.name.toLowerCase() === normalizedName
-      );
-    })
-    .filter(Boolean) as Medicine[];
+  const { matchedMedicines, unmatchedNames } = useMemo(() => {
+    const medicineMap = new Map<string, Medicine>();
+    for (let i = 0; i < allMedicines.length; i++) {
+      medicineMap.set(allMedicines[i].name.toLowerCase(), allMedicines[i]);
+    }
 
-  const unmatchedNames = prescriptionNames.filter(
-    (name) =>
-      !allMedicines.some(
-        (m) => m.name.toLowerCase() === name.toLowerCase()
-      )
-  );
+    const matched: Medicine[] = [];
+    const unmatched: string[] = [];
+
+    for (let i = 0; i < prescriptionNames.length; i++) {
+      const name = prescriptionNames[i];
+      const med = medicineMap.get(name.toLowerCase());
+      if (med) {
+        matched.push(med);
+      } else {
+        unmatched.push(name);
+      }
+    }
+
+    return { matchedMedicines: matched, unmatchedNames: unmatched };
+  }, [allMedicines, prescriptionNames]);
 
   const addableMedicines = matchedMedicines.filter(
     (m) => m.in_stock && !m.prescription && !isInCart(m.id, "medicine")
