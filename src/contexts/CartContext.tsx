@@ -1,4 +1,4 @@
-import { createContext, useContext, useState, useEffect, useCallback, ReactNode } from "react";
+import { createContext, useContext, useState, useEffect, useCallback, useMemo, ReactNode } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { useToast } from "@/hooks/use-toast";
@@ -290,16 +290,25 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
     if (user) syncToDatabase([]);
   }, [user, syncToDatabase]);
 
+  // Optimize lookups by creating a map of items indexed by productType and productId
+  const itemsMap = useMemo(() => {
+    const map = new Map<string, CartItem>();
+    items.forEach((item) => {
+      map.set(`${item.productType}:${item.productId}`, item);
+    });
+    return map;
+  }, [items]);
+
   // Check if item is in cart
   const isInCart = useCallback((productId: string, productType: "medicine" | "health_product") => {
-    return items.some((i) => i.productId === productId && i.productType === productType);
-  }, [items]);
+    return itemsMap.has(`${productType}:${productId}`);
+  }, [itemsMap]);
 
   // Get item quantity
   const getItemQuantity = useCallback((productId: string, productType: "medicine" | "health_product") => {
-    const item = items.find((i) => i.productId === productId && i.productType === productType);
+    const item = itemsMap.get(`${productType}:${productId}`);
     return item?.quantity || 0;
-  }, [items]);
+  }, [itemsMap]);
 
   const totalItems = items.reduce((sum, item) => sum + item.quantity, 0);
   const totalPrice = items.reduce((sum, item) => sum + item.price * item.quantity, 0);
